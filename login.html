@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LOG IN INTERFACE</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+body{
+    font-family: Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 100%;
+    position: relative;
+    overflow-x: hidden;
+    padding: 20px 0;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -2;
+    background-image: url("e18c08e340c8fd1d12389ea478ca5620.jpg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-color: #f4f6fb;
+}
+
+#meteorCanvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.logo-container {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    margin-bottom: -50px;
+    text-align: center;
+    width: 100%;
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.login-logo {
+    width: 500px; 
+    height: 500px;
+    object-fit: contain;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,235,160,0.4) 0%, rgba(255,255,255,0) 70%);
+    animation: gloriousGlow 3s ease-in-out infinite alternate;
+}
+
+@keyframes gloriousGlow {
+    0% {
+        filter: drop-shadow(0 0 15px rgba(255, 215, 0, 0.6)) drop-shadow(0 0 30px rgba(255, 255, 255, 0.4));
+        transform: scale(1);
+    }
+    100% {
+        filter: drop-shadow(0 0 35px rgba(255, 223, 64, 0.9)) drop-shadow(0 0 60px rgba(255, 255, 255, 0.7));
+        transform: scale(1.02);
+    }
+}
+
+.login-box{
+    position: relative;
+    margin-top: 320px;
+    width: 92%;
+    max-width: 550px; 
+    background: white;
+    padding: 45px 40px; 
+    border-radius: 20px;
+    border: 2px solid #d9e2f2;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    z-index: 1;
+}
+
+h2{
+    text-align: center;
+    color: #1f3c88;
+    margin-top: 0;
+    margin-bottom: 30px;
+    font-size: 32px; 
+    font-weight: bold;
+    letter-spacing: 0.5px;
+}
+
+input{
+    width: 100%;
+    padding: 16px; 
+    margin: 12px 0;
+    text-align: center;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 18px; 
+    transition: all 0.2s ease;
+}
+
+input:focus {
+    border-color: #1f3c88;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(31, 60, 136, 0.15);
+}
+
+button{
+    width: 100%;
+    padding: 16px; 
+    margin-top: 20px;
+    border: none;
+    background: #1f3c88;
+    color: white;
+    font-size: 18px; 
+    font-weight: bold;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+    box-shadow: 0 4px 6px rgba(31, 60, 136, 0.2);
+}
+
+button:hover{
+    background: #16306b;
+}
+
+button:active {
+    transform: scale(0.98);
+}
+
+#error{
+    color: #dc3545;
+    text-align: center;
+    margin-top: 15px;
+    font-weight: bold;
+    font-size: 15px;
+    min-height: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="meteorCanvas"></canvas>
+
+<div class="login-box">
+
+    <div class="logo-container">
+        <img src="file_00000000341c71fabc7429277aa9535a.png" class="login-logo" id="logoElement" onerror="switchToFallbackLogo()">
+    </div>
+
+    <h2>Login Interface</h2>
+
+    <input type="text" id="username" placeholder="Username" autocomplete="username">
+
+    <input type="password" id="password" placeholder="Password">
+
+    <button onclick="login()">Login</button>
+
+    <div id="error"></div>
+    
+    <div style="margin-top: 20px; text-align: center;">
+    <p><a href="VIEWONLY.html" style="color: #1f3c88; font-weight: bold;">View Data Only</a></p>
+</div>
+
+
+</div>
+
+<script>
+const canvas = document.getElementById('meteorCanvas');
+const ctx = canvas.getContext('2d');
+
+let meteors = [];
+
+function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+class Meteor {
+    constructor() {
+        this.reset();
+        this.y = Math.random() * canvas.height; 
+    }
+
+    reset() {
+        this.x = Math.random() * (canvas.width + 300);
+        this.y = -200;
+        this.length = Math.random() * 200 + 200;
+        this.speed = Math.random() * 8 + 12;
+        this.opacity = Math.random() * 0.5 + 0.5;
+        this.width = Math.random() * 3 + 3;
+    }
+
+    update() {
+        this.x -= this.speed;
+        this.y += this.speed * 0.75; 
+
+        if (this.x < -this.length || this.y > canvas.height + this.length) {
+            this.reset();
+        }
+    }
+
+    draw() {
+        let gradient = ctx.createLinearGradient(this.x, this.y, this.x + this.length, this.y - this.length * 0.75);
+        gradient.addColorStop(0, `rgba(255, 255, 255, ${this.opacity})`);
+        gradient.addColorStop(0.15, `rgba(210, 240, 255, ${this.opacity * 0.85})`);
+        gradient.addColorStop(0.6, `rgba(150, 215, 255, ${this.opacity * 0.3})`);
+        gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+
+        ctx.beginPath();
+        ctx.strokeStyle = gradient;
+        ctx.lineWidth = this.width;
+        ctx.lineCap = 'round';
+        ctx.moveTo(this.x, this.y);
+        ctx.lineTo(this.x + this.length, this.y - this.length * 0.75);
+        ctx.stroke();
+    }
+}
+
+for (let i = 0; i < 8; i++) {
+    meteors.push(new Meteor());
+}
+
+function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    meteors.forEach(meteor => {
+        meteor.update();
+        meteor.draw();
+    });
+    requestAnimationFrame(animate);
+}
+animate();
+
+const USERNAME = "CBCCSANTOTOMAS";
+const PASSWORD = "12345678";
+
+function switchToFallbackLogo() {
+    const logoEl = document.getElementById("logoElement");
+    if(logoEl) {
+        logoEl.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%231f3c88'%3E%3Cpath d='M19 10.5h-5.5V5c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v5.5H5c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5h5.5V20c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5v-5.5H19c.83 0 1.5-.67 1.5-1.5s-.67-1.5-1.5-1.5z'/%3E%3C/svg%3E";
+    }
+}
+
+document.getElementById("password").addEventListener("keyup", function(event) {
+    if (event.key === "Enter") {
+        login();
+    }
+});
+document.getElementById("username").addEventListener("keyup", function(event) {
+    if (event.key === "Enter") {
+        login();
+    }
+});
+
+function login(){
+    const user = document.getElementById("username").value.trim();
+    const pass = document.getElementById("password").value;
+    const errorEl = document.getElementById("error");
+
+    if(user === USERNAME && pass === PASSWORD){
+        errorEl.innerText = "";
+        // Updated to sessionStorage so it clears when the tab/browser is closed
+        sessionStorage.setItem("logged_in", "true");
+
+        let targetPage = "index.html";
+        let currentPath = window.location.pathname;
+        
+        if (currentPath.includes("/")) {
+            let directory = currentPath.substring(0, currentPath.lastIndexOf('/'));
+            window.location.href = window.location.protocol + "//" + window.location.host + directory + "/" + targetPage;
+        } else {
+            window.location.href = targetPage;
+        }
+    } else {
+        errorEl.innerText = "Invalid username or password";
+    }
+}
+    
+
+</script>
+
+</body>
+</html>

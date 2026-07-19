@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Income Statement</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, sans-serif; 
+            padding: 0; 
+            background-image: url("quality_restoration_20260608185326820.jpg");
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #333; 
+        }
+        
+        .main-header {
+            background: #1f3c88; color: white; padding: 70px; display: flex; align-items: center; position: relative; overflow: hidden;
+            background-image: url("1780915585369.jpg"); background-size: cover; background-position: center; background-repeat: no-repeat;
+            background-color: #1f3c88; top: 0; z-index: 1000; box-shadow: 0 4px 10px rgba(0,0,0,.2);
+        }
+        .main-header::before { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,0.50); }
+        .main-header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -20px; height: 10px; background: linear-gradient(to bottom, rgba(0,0,5,0.35), rgba(0,0,0,0)); pointer-events: none; }
+        .main-header > * { position: relative; z-index: 1; }
+        .header-left { width: 60px; }
+        .header-title { flex: 1; text-align: center; font-size: 50px; font-weight: bold; }
+        .logo { width: 150px; height: 250px; object-fit: contain; margin-left: -50px; }
+
+        .container { max-width: 900px; margin: 20px auto; background: rgba(255, 255, 255, 0.95); padding: 40px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        .controls { margin-bottom: 30px; display: flex; gap: 15px; align-items: center; border-bottom: 2px solid #ddd; padding-bottom: 20px; }
+        button { padding: 12px 20px; border-radius: 8px; border: none; font-size: 14px; cursor: pointer; background: #1f3c88; color: white; font-weight: bold; transition: 0.3s; }
+        button:hover { background: #162d6a; }
+        
+        .report-header { text-align: center; margin-bottom: 20px; }
+        .summary-box { display: flex; justify-content: center; background: #f8fbff; padding: 20px; border-radius: 12px; border: 1px solid #1f3c88; margin-bottom: 20px; }
+        .summary-item { text-align: center; }
+        .summary-value { font-size: 1.5em; font-weight: bold; color: #1f3c88; }
+        
+        table { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 20px; }
+        th { background: #1f3c88; color: white; padding: 15px; text-align: left; }
+        td { padding: 15px; border-bottom: 1px solid #ddd; }
+        
+        .type-fund { color: #28a745; font-weight: bold; }
+        .type-expense { color: #dc3545; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div id="printableArea">
+    <header class="main-header">
+        <div class="header-left">
+            <img src="IMG_20260608_164023_615.png" class="logo" id="appLogo" onerror="this.style.display='none'">
+        </div>
+        <div class="header-title">
+            CBCC STO. TOMAS YOUTH BUDGET | PLEDGE
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="controls" id="hideOnPrint">
+            <button onclick="window.location.href='index.html'">Back</button>
+            <button onclick="downloadAsJPG()" style="background: #28a745;">Download as JPG</button>
+        </div>
+
+        <div class="report-header">
+            <h1>Income Statement</h1>
+        </div>
+        
+        <div id="summaryArea" class="summary-box"></div>
+        
+        <table id="dataTable">
+            <thead><tr><th>Description</th><th>Type</th><th>Amount</th></tr></thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
+    import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyBPlvkagqoov6KR7cfe7_SdI2zQhhJfNEk",
+        authDomain: "auditing-1-f6885.firebaseapp.com",
+        projectId: "auditing-1-f6885",
+        storageBucket: "auditing-1-f6885.firebasestorage.app",
+        messagingSenderId: "1025310742921",
+        appId: "1:1025310742921:web:2b63445fa4882f43e92958"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const budgetDocRef = doc(db, "budgetData", "cashTables");
+
+    onSnapshot(budgetDocRef, (snap) => {
+        const data = snap.data();
+        const tables = (data && data.tables) ? data.tables : [];
+        window.generateReport(tables);
+    }, (error) => {
+        console.error("Firestore sync error:", error);
+        alert("Could not load shared data. Check your internet connection.");
+    });
+</script>
+
+<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+<script>
+function generateReport(tables) {
+    const tbody = document.getElementById("tableBody");
+    const summary = document.getElementById("summaryArea");
+    
+    tbody.innerHTML = "";
+    let inc = 0, exp = 0;
+    
+    tables.forEach(t => t.records.forEach(r => {
+        // Case-insensitive check and ensuring numeric calculation
+        const type = r.type ? r.type.toUpperCase() : "";
+        const amount = parseFloat(r.amount) || 0;
+
+        if (type === "FUND") {
+            inc += amount;
+        } else {
+            exp += amount;
+        }
+        
+        tbody.innerHTML += `<tr><td>${r.description}</td><td class="type-${r.type.toLowerCase()}">${r.type}</td><td>₱${amount.toFixed(2)}</td></tr>`;
+    }));
+    
+    summary.innerHTML = `<div class="summary-item">Net Balance<div class="summary-value">₱${(inc - exp).toFixed(2)}</div></div>
+    `;
+}
+
+function downloadAsJPG() {
+    const element = document.getElementById("printableArea");
+    document.getElementById("hideOnPrint").style.display = "none";
+    html2canvas(element, { backgroundColor: null, scale: 2 }).then(canvas => {
+        const link = document.createElement("a");
+        link.download = "Income_Statement_Report.jpg";
+        link.href = canvas.toDataURL("image/jpeg", 1.0);
+        link.click();
+        document.getElementById("hideOnPrint").style.display = "flex";
+    });
+}
+
+window.generateReport = generateReport;
+</script>
+
+</body>
+</html>
